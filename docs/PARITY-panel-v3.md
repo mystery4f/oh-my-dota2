@@ -42,6 +42,15 @@ tags: [panel, prototype, parity]
 
 原型独有、真面板没有对应页的三屏：`bare`（空态）、`board`（窗口本体在 `src/main/windows/board.ts` + `src/renderer/src/board/`，#124a 已落地）、`wire`（散在总览的上手检查 / 这台机器 / 异常里，是否独立成页是设计决定，不在本表）。
 
+## 色板（这张表原先漏了）
+
+上面比的是行和控件，没比颜色。补一节。
+
+- 真面板的色板在 `src/renderer/src/styles.css` 的 CSS 变量里，原型在 `src/renderer/src/prototype/shell/tokens.ts`。改前是暖黑底 + 橙主色（`--primary: 14 80% 52%`），原型是冷蓝黑底（`#06080b`，卡片 `#0b1015`）+ 薄荷绿主色（`#37e2a4`）。
+- 判断：**照原型的色板换**（commit `0ceeafe`）。理由是原型那张表本身就写了三种含义——绿只给「选中 / 主操作 / 正常」，琥珀只给「需要注意」，红只给「坏了」；真面板页面里写死的 `text-amber-*` / `text-emerald-*` 也是这个分工，所以只换变量，不动页面里的字面色。
+- 跟着改的一处行为：outline / ghost 按钮原来拿 `--accent` 当悬停底色，主色变绿之后每个按钮一悬停就整块绿。悬停不属于那三种含义，所以改成中性白（`hover:bg-white/[0.06]`）。
+- 没动：浮层的色表（`src/shared/overlay-a11y.ts`，有探针盯着对比度与「颜色不是唯一信息」的配对），那是压在游戏画面上的另一套可读性约束，不是面板主题。
+
 ## 逐页差在哪
 
 ### helm
