@@ -1,6 +1,6 @@
 ---
 created: 2026-11-08
-updated: 2026-11-09
+updated: 2026-11-29
 tags: [docs, index]
 ---
 
@@ -39,6 +39,7 @@ tags: [docs, index]
 | `docs/REQ-backlog-2026-11.md` | 需求账本：候选池逐条现状证据 + 期望，末尾标注落成的 issue 编号（取票顺序看 issue 号） | 现行 |
 | `docs/LANDING-shortlist-2026-11.md` | 原型剩余十二屏落差表：逐屏四列（原型位置 / 真面板现状 `文件:行` / 数据来源 / 缺什么），末尾一张纸的结论分「数据缺」与「只是没画」 | 现行 |
 | `docs/LANDING-diff-2026-11.md` | 原型 ↔ main 落地差集：每组差在哪、真面板位置、settings 键、探针覆盖、落地要动什么 | 进行中：原型补差集 |
+| `docs/PARITY-panel-v3.md` | 原型 → 真面板对齐（2026-11-29 起）：12 页逐页「真面板位置 / 原型位置 / 差在哪 / 要不要改 / 只改密度还是改形态」，加改的顺序、每页验收（行数 diff + 两张 1280 截图 + typecheck/lint 退出码）和刻意没有对齐的清单 | 进行中 |
 | `docs/SETTINGS-audit-2026-11.md` | #177 设置一致性巡检：71 个字段逐行（读点三层 / 写点 / 反证 / 结论）、多写口注记、改了要重启 vs 下次生效、死配置基线与反证策略、真实 settings.json 的未知键、每条结论的复现命令 | 现行 |
 | `docs/COMPETITIVE-2026-11.md` | 同类对局助手竞品分析（2026-11）：开源与官方竞品盘点、能力矩阵、定位图、可搬的四条、明确不追的清单 | 现行 |
 | `docs/SPIKE-asr-streaming.md` | #72 量测报告：流式识别 vs 整句识别的延迟与错字率（含尾块静音坑与复现步骤） | 历史快照 |
@@ -51,7 +52,7 @@ tags: [docs, index]
 | `docs/DESIGN.md` | 路线决定（零注入）、M1–M4 范围 | 现行 |
 | `docs/DESIGN-overlay-v2.md` | 浮层 v2 设计 | 现行 |
 | `docs/DESIGN-panel-v2.md` | 面板 v2 设计 | 历史稿 |
-| `docs/DESIGN-panel-v3.md` | 面板 v3 新形态：一屏驾驶室 + 三个热键 | 待签字（老板暂缓） |
+| `docs/DESIGN-panel-v3.md` | 面板 v3 新形态：一屏驾驶室 + 三个热键 | 进行中：按 `docs/PARITY-panel-v3.md` 逐页对齐（原型不是规格，差在哪逐页判） |
 | `docs/DESIGN-voice-corpus.md` | 语音素材：Dota2 语音 → 训练集，含四引擎实测与选型结论 | 草稿（待签字） |
 | `docs/DESIGN-asr-engine-table.md` | ASR 引擎表：换模型 / 接新引擎不再破坏性，四层结构、迁移规则、探针断言与 paraformer 第二行（含 FunASR 微调腿） | 已落地（识别 + 微调双引擎） |
 | `docs/DESIGN-asr-script-editor.md` | 读稿编辑器：面板里改组与句子、编号与删除策略、以及「改了稿只能从底模重训」的谱系判据 | 已落地 |
