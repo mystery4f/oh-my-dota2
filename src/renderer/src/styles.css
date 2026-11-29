@@ -8,23 +8,26 @@
        系统箭头等），否则下拉弹层是 Windows 浅色样式——亮蓝高亮+白底，
        和暗色主题严重割裂。 */
     color-scheme: dark;
-    --background: 20 14% 4%;
-    --foreground: 36 40% 92%;
-    --card: 24 10% 8%;
-    --card-foreground: 36 40% 92%;
-    --primary: 14 80% 52%;
-    --primary-foreground: 20 14% 4%;
-    --secondary: 24 8% 14%;
-    --secondary-foreground: 36 30% 88%;
-    --muted: 24 8% 14%;
-    --muted-foreground: 30 10% 62%;
-    --accent: 40 70% 48%;
-    --accent-foreground: 20 14% 4%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 24 8% 18%;
-    --input: 24 8% 18%;
-    --ring: 14 80% 52%;
+    /* 色板取自原型定稿（src/renderer/src/prototype/shell/tokens.ts）：
+       冷蓝黑底 + 薄荷绿只给「选中 / 主操作 / 正常」，琥珀只给「需要注意」，
+       红只给「坏了」。悬停不是这三件事，所以悬停走中性面，不走 accent。 */
+    --background: 216 29% 3%;
+    --foreground: 210 38% 94%;
+    --card: 210 31% 6%;
+    --card-foreground: 210 38% 94%;
+    --primary: 158 75% 55%;
+    --primary-foreground: 216 29% 5%;
+    --secondary: 212 20% 14%;
+    --secondary-foreground: 210 38% 94%;
+    --muted: 212 16% 14%;
+    --muted-foreground: 213 9% 52%;
+    --accent: 158 75% 55%;
+    --accent-foreground: 216 29% 5%;
+    --destructive: 358 86% 64%;
+    --destructive-foreground: 210 38% 94%;
+    --border: 207 14% 13%;
+    --input: 207 14% 13%;
+    --ring: 158 75% 55%;
     --radius: 0.5rem;
   }
 
