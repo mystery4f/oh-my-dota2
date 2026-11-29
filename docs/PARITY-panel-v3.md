@@ -21,7 +21,7 @@ tags: [panel, prototype, parity]
 
 - 数字来自 `node scripts/parity-count.mjs --md`（只读）。Row = 源码里 `<Row` 出现次数；控件 = 交互组件标签出现次数（不含 `Pill` / `StatusPill` 这类状态标记）；原生 = `<input>` `<select>` `<textarea>` `<button>` 出现次数。
 - 都是源码里的标签次数，不是渲染后的个数：写在 `map` 里的一个标签会渲染成 N 个。所以数字只比量级，逐条的差以截图为准。
-- 截图：两侧都走 `npm run panel:preview`（5199 端口，`src/renderer/src/preview/api-stub.ts` 顶替 `window.api`）——真面板 `http://localhost:5199/?s=<id>&n=<递增>`，原型 `http://localhost:5199/src/prototype/preview.html?screen=<id>&n=<递增>`。`localhost:5173` 在浏览器里是全黑（没有 `window.api`，只在 Electron 里有），不能用来截图。视口 1280 宽，整页截图；截图放 `.tmp/shots/<page>-{real,proto}.png`，不入库，观察结论写进「每页验收记录」。
+- 截图：两侧都走 `npm run panel:preview`（5199 端口，`src/renderer/src/preview/api-stub.ts` 顶替 `window.api`）——真面板 `http://localhost:5199/?s=<id>&n=<递增>`，原型 `http://localhost:5199/src/prototype/preview.html?screen=<id>&n=<递增>`。`localhost:5173` 在浏览器里是全黑（没有 `window.api`，只在 Electron 里有），不能用来截图。视口 1280 宽，整页截图；截图放 `.tmp/shots/<page>-{real,proto}.png`，不入库，观察结论写进「每页验收记录」。一条命令截两侧：`npm run parity:shot -- <page>`（本机 Edge / Chrome 无头，实测一张 6–8 秒，不给仓库添 playwright 依赖）。
 
 ## 总表
 
@@ -50,6 +50,7 @@ tags: [panel, prototype, parity]
 - 判断：**照原型的色板换**（commit `0ceeafe`）。理由是原型那张表本身就写了三种含义——绿只给「选中 / 主操作 / 正常」，琥珀只给「需要注意」，红只给「坏了」；真面板页面里写死的 `text-amber-*` / `text-emerald-*` 也是这个分工，所以只换变量，不动页面里的字面色。
 - 跟着改的一处行为：outline / ghost 按钮原来拿 `--accent` 当悬停底色，主色变绿之后每个按钮一悬停就整块绿。悬停不属于那三种含义，所以改成中性白（`hover:bg-white/[0.06]`）。
 - 没动：浮层的色表（`src/shared/overlay-a11y.ts`，有探针盯着对比度与「颜色不是唯一信息」的配对），那是压在游戏画面上的另一套可读性约束，不是面板主题。
+- 护栏：`npm run check:theme`（在 `npm run lint` 里）把 `styles.css` 的变量逐项对上 `tokens.ts` 的 hex，容差 6/通道；令牌或变量被改名会直接报出来，不会静默跳过。`--report` 打映射表。
 
 ## 逐页差在哪
 

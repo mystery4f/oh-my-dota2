@@ -69,6 +69,14 @@ path for 30 s; timeout/network: back to the session after 1.5–2 s; 429: honour
   multi-writers). `--report` prints the 71-row table, `--settings <path>` reads a real file without writing it.
   The report is `docs/SETTINGS-audit-2026-11.md`; never delete a dead key because this script named it —
   every deletion gets its own ticket.
+- `npm run check:theme` — the palette guard the parity table needed. It compares the six prototype tokens
+  (`src/renderer/src/prototype/shell/tokens.ts`) against the CSS variables in `src/renderer/src/styles.css`:
+  `bg`/`card`/`text`/`dim`/`danger` → `--background`/`--card`/`--foreground`/`--muted-foreground`/`--destructive`,
+  and `accent` → `--primary` + `--accent` + `--ring` (that colour means 选中 / 主操作 / 正常, so all three move
+  together). 6 per channel tolerance for contrast tweaks. It exists because a row-and-control diff cannot see
+  colour: the 2026-11-29 page table was all green while the panel stayed warm-black + amber. Wired into
+  `npm run lint`; `--report` prints the mapping table, and a renamed token or variable fails loudly instead of
+  being skipped.
 - `npm run panel:preview` — the dashboard in a plain browser at `localhost:5199`, no Electron and no
   game: `scripts/panel-preview.mts` serves `src/renderer/src/preview/api-stub.ts` as a fake `window.api`
   before the app boots. That stub is typed against `WindowApi`, so a renamed channel or a changed result
@@ -81,6 +89,10 @@ path for 30 s; timeout/network: back to the session after 1.5–2 s; 429: honour
   `?s=asr` is 识别训练 (`?s=voice-train` silently lands on 总览). A full-page screenshot needs a
   1280x1700 viewport and `scale: 'css'`; without the resize playwright crops at its 720 px default
   and the 预检 rows look missing.
+  The real panel is screenshotted from this same origin: `npm run dev`'s `localhost:5173` renders a blank
+  dark page in a browser (no `window.api`), so a shot taken there proves nothing. One command captures both
+  sides — `npm run parity:shot -- <page>` drives the installed Edge/Chrome headless (~6 s a shot, no
+  playwright dependency) and writes `.tmp/shots/<page>-{real,proto}.png`.
 - `.githooks/pre-commit` runs `npm run typecheck` then `npm run lint` (the same two commands as CI).
   Enable once per clone: `git config core.hooksPath .githooks`; skip once with `git commit --no-verify`.
   Other worktrees live under `.dev-flow/` inside this repo, and eslint now ignores that path — a hook that
