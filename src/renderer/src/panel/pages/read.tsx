@@ -176,6 +176,7 @@ export function ReadPage({
                   variant={on ? 'secondary' : 'outline'}
                   size="sm"
                   disabled={!announce}
+                  title={announce ? undefined : '总闸关着，先开上面那一行'}
                   onClick={() =>
                     void save.wrap(
                       update({
@@ -186,9 +187,6 @@ export function ReadPage({
                 >
                   {on ? '开' : '关'}
                 </Button>
-                {!announce ? (
-                  <span className="text-xs text-muted-foreground">总闸关着不生效</span>
-                ) : null}
                 <SaveFlash flash={save.flash} error={save.error} />
               </Row>
             )
@@ -367,13 +365,22 @@ export function ReadPage({
             label="刷屏积压"
             hint="聊天刷屏时只念最新一条，跳过积压的旧消息：省显卡，游戏掉帧更少。默认只念最新"
           >
+            {/* 两个选项都摆出来、选中的那个亮着：单个按钮只写当前状态，读的人分不清「按下去会怎样」。 */}
             <Button
               variant={settings.ttsDropBacklog ? 'secondary' : 'outline'}
               size="sm"
               disabled={!settings.ttsReadAloud}
-              onClick={() => void save.wrap(update({ ttsDropBacklog: !settings.ttsDropBacklog }))}
+              onClick={() => void save.wrap(update({ ttsDropBacklog: true }))}
             >
-              {settings.ttsDropBacklog ? '只念最新' : '全念'}
+              只念最新（{settings.ttsDropBacklog ? '现在' : '切换'}）
+            </Button>
+            <Button
+              variant={settings.ttsDropBacklog ? 'outline' : 'secondary'}
+              size="sm"
+              disabled={!settings.ttsReadAloud}
+              onClick={() => void save.wrap(update({ ttsDropBacklog: false }))}
+            >
+              全念（{settings.ttsDropBacklog ? '切换' : '现在'}）
             </Button>
             <SaveFlash flash={save.flash} error={save.error} />
           </Row>
