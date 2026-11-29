@@ -165,9 +165,12 @@ export function HotkeysPage(): React.ReactElement {
               >
                 {isCapturing ? (pending || '按下组合键…') : formatAccelerator(accelerator)}
               </Button>
-              <StatusPill tone={verdict ? VERDICT_TONE[verdict] : 'idle'}>
-                {conflictIds.has(action.id) ? '撞键' : verdict ? VERDICT_TEXT[verdict] : '未保存'}
-              </StatusPill>
+              {/* 生效 / 未绑定不挂 Pill：十行都绿等于没信息，要看的只有撞键、被占用、未保存；没绑的键位框里已经写着。 */}
+              {verdict === 'accepted' || verdict === 'unbound' ? null : (
+                <StatusPill tone={verdict ? VERDICT_TONE[verdict] : 'idle'}>
+                  {conflictIds.has(action.id) ? '撞键' : verdict ? VERDICT_TEXT[verdict] : '未保存'}
+                </StatusPill>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
