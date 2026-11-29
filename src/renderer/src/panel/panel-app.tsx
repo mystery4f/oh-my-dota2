@@ -66,7 +66,8 @@ export function PanelApp(): React.ReactElement {
       case 'voice':
         return <VoiceTrainPage />
       case 'packs':
-        return <PacksPage />
+        // 页尾「新包从哪来」要能换页：导航只有壳知道，页面只拿到这一条回执。
+        return <PacksPage onOpenVoiceTrain={() => select('voice')} />
       case 'asr':
         return <AsrTrainPage />
       case 'hotkeys':

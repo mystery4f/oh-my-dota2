@@ -18,7 +18,7 @@ import { useVoicePacks } from '../use-voice-packs'
  * 数据只有两个来源：清单与下载进度来自 `useVoicePacks`（唯一取数入口，2 秒轮询），
  * 服务与参考库来自 `sovitsStatus()` / `sovitsRefs()`（这一页自己轮询服务）。
  */
-export function PacksPage(): React.ReactElement {
+export function PacksPage({ onOpenVoiceTrain }: { onOpenVoiceTrain?: () => void }): React.ReactElement {
   const { settings, update } = useSettings()
   // 这一页永远开着，所以取数一直开着：下载进度要接着报。
   const packs = useVoicePacks(true)
@@ -57,7 +57,7 @@ export function PacksPage(): React.ReactElement {
     <Panel>
       <Group
         label="要下的东西"
-        action={<span className="text-[11px] text-muted-foreground">远端清单还没接，这一行只报本地状态</span>}
+        action={<span className="text-[11px] text-muted-foreground">{packs.packs === null ? '读取中' : todo.length === 0 ? '没有要下的' : `要下 ${todo.length} 个`} · 远端清单还没接，这一行只报本地状态</span>}
       >
         {packs.packs === null ? (
           <Row label="清单">
@@ -100,7 +100,7 @@ export function PacksPage(): React.ReactElement {
 
       <Group
         label="已经装好的"
-        action={<span className="text-[11px] text-muted-foreground">选了就用它</span>}
+        action={<span className="text-[11px] text-muted-foreground">{ready.length === 0 ? '一个都还没装' : `已装 ${ready.length} 个 · 选了就用它`}</span>}
       >
         {ready.length === 0 ? (
           <Row label="已装" hint="一个都还没装，先在上面那块里下载一个">
@@ -147,7 +147,7 @@ export function PacksPage(): React.ReactElement {
 
       <Group
         label="参考音频"
-        action={<span className="text-[11px] text-muted-foreground">选中即换，下一句生效</span>}
+        action={<span className="text-[11px] text-muted-foreground">{refs.length === 0 ? '库是空的' : `库里 ${refs.length} 条`} · 选中即换，下一句生效</span>}
       >
         <Row
           label="参考音频"
@@ -187,8 +187,10 @@ export function PacksPage(): React.ReactElement {
           </select>
           {refError ? <StatusPill tone="bad">{refError}</StatusPill> : null}
         </Row>
-        {!seedPresent ? (
-          <Row label="保底参考" hint="用免费的 Edge 嗓子现合成一条晓晓参考写进库里，不下载模型">
+        <Row label="保底参考" hint={seedPresent ? '库里已经有这条免费的晓晓参考，不用再合成' : '用免费的 Edge 嗓子现合成一条晓晓参考写进库里，不下载模型'}>
+          {seedPresent ? (
+            <StatusPill tone="ready">已写进库</StatusPill>
+          ) : (
             <Button
               size="sm"
               variant="outline"
@@ -201,8 +203,8 @@ export function PacksPage(): React.ReactElement {
             >
               现合成一条
             </Button>
-          </Row>
-        ) : null}
+          )}
+        </Row>
         <Row label="逐字转写" htmlFor="v2-pack-prompt" hint="参考音频说了什么，一字不差；对不上音质会明显劣化">
           <input
             id="v2-pack-prompt"
@@ -318,6 +320,14 @@ export function PacksPage(): React.ReactElement {
           </CollapsibleGroup>
         ) : null}
       </Group>
+      <p className="mt-1 flex items-center justify-between gap-4 text-[11px] text-muted-foreground">
+        <span>新包从「音色训练 → 产物 → 注册为音色包」来：注册的就出现在上面的清单里，不用重新打包。</span>
+        {onOpenVoiceTrain ? (
+          <Button size="sm" variant="ghost" onClick={onOpenVoiceTrain}>
+            去音色训练
+          </Button>
+        ) : null}
+      </p>
     </Panel>
   )
 }
