@@ -4,7 +4,7 @@
  */
 export const SECTIONS = [
   { id: 'overview', title: '总览', hint: '四种链路的当前状态' },
-  { id: 'helm', title: '驾驶室', hint: '一屏看现在该干什么：抬头事实 + 谁说在话 + 三个热键' },
+  { id: 'helm', title: '驾驶室', hint: '一屏看现在该干什么：抬头事实 + 要办的事 + 三个动作 + 谁在说话' },
   { id: 'engine', title: '翻译引擎', hint: '模型服务与试验台' },
   { id: 'voice', title: '音色训练', hint: '两腿各自开训，跑完注册成音色包' },
   { id: 'packs', title: '音色包', hint: '装包、选音色、参考音频与本地服务，都在这' },

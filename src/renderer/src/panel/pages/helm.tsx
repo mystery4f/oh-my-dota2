@@ -4,6 +4,7 @@ import type { MatchSnapshot } from '@shared/match-snapshot'
 import type { MatchTimelineView } from '@shared/match-timeline'
 import type { MicHealthEvent } from '@shared/mic-health'
 import type { SpeakerChannels } from '@shared/speaker-channel'
+import { clockText } from '@shared/board-view'
 import { UNBOUND_LABEL, formatAccelerator } from '@shared/hotkeys'
 import {
   HELM_ACTION_BUSY,
@@ -11,18 +12,23 @@ import {
   helmChannelsView,
   helmHead,
   helmChainLine,
-  helmHotkeyHints,
   helmListenLine,
   muteToggle,
   recentChatLines
 } from '@shared/helm'
 import type { VoiceChainLast } from '@shared/ipc'
 import { Button } from '@/components/ui/button'
-import { useSettings } from '../use-settings'
 import { Group, Row, StatusPill } from '../components/primitives'
+import { useSettings } from '../use-settings'
+
+/** 时间线只画最新这几条：一局攒下来几十条，驾驶室是扫一眼的屏，不是流水账。 */
+const TIMELINE_MAX = 6
+
+/** 动作块与频道格子同一副边框：这一页只有这两种「可以点的块」。 */
+const TILE_CLASS = 'min-w-0 rounded-md border px-3 py-2 text-left transition-colors'
 
 /**
- * 驾驶室（#161 第一片 + #165 第二片）：抬头事实行、三个固定动作、监听行、频道列表、热键提示。
+ * 驾驶室（#161 第一片 + #165 第二片）：抬头事实行、本局时间线、三个固定动作、频道格子、监听行、一句话链、最近几条。三个动作的键名写在动作块上，不再单列热键表。
  *
  * 只读真数据：`matchSnapshot()`、`speakerChannels()`、`captureStatus().gsi.lastAt`、`matchTimeline()`、
  * `overlayStatus()`、`settings`，录音真值来自浮层上报的 `onMicHealth`。
@@ -93,7 +99,6 @@ export function HelmPage(): React.ReactElement {
   const view = helmChannelsView(channels?.channels ?? [], settings?.ttsMuteHeroes ?? [])
   // 最近几条聊天：只读 `voice:speaker-channels` 的现成字段，不新开通道（#170 裁决 Q2）。
   const chat = recentChatLines(channels?.channels ?? [])
-  const hints = settings === null ? [] : helmHotkeyHints(settings.hotkeys, formatAccelerator, UNBOUND_LABEL)
   const chain = helmChainLine({
     latest: chainLast === null ? null : { ...chainLast.summary, matchid: chainLast.matchid },
     snapshotMatchId: snapshot?.matchid ?? null,
@@ -157,6 +162,14 @@ export function HelmPage(): React.ReactElement {
     []
   )
 
+  /** 「办了」只改内存里的界面状态（按 matchid 清），回执就是新的整张时间线。 */
+  const markDone = useCallback((id: string, done: boolean): void => {
+    void window.api
+      .matchTimelineDone(id, done)
+      .then(setTimeline)
+      .catch(() => null)
+  }, [])
+
   return (
     <>
       <Group label="这一局">
@@ -181,24 +194,57 @@ export function HelmPage(): React.ReactElement {
         )}
       </Group>
 
+      {/* 时间线是这一局「发生过什么」：条目、顺序、已办都来自 @shared/match-timeline，这里只画最新几条。 */}
+      <Group
+        label="要办的"
+        action={timeline === null ? undefined : <span className="text-[11px] text-muted-foreground">{timeline.line}</span>}
+      >
+        {timeline === null || timeline.entries.length === 0 ? (
+          <Row label="时间线" stacked>
+            <span className="text-sm text-muted-foreground">{timeline?.line ?? '正在读…'}</span>
+          </Row>
+        ) : (
+          timeline.entries.slice(0, TIMELINE_MAX).map((entry) => (
+            <Row key={entry.id} label={entry.text} hint={clockText(entry.gameTime)}>
+              {entry.done ? (
+                <Button size="sm" variant="ghost" title="再点一下撤销" onClick={() => markDone(entry.id, false)}>
+                  ✓ 已办
+                </Button>
+              ) : (
+                <Button size="sm" variant="outline" onClick={() => markDone(entry.id, true)}>
+                  办了
+                </Button>
+              )}
+            </Row>
+          ))
+        )}
+      </Group>
+
       <Group label="动作">
         {actions.length === 0 ? (
           <Row label="动作" stacked>
             <span className="text-sm text-muted-foreground">设置还没读到</span>
           </Row>
         ) : (
-          actions.map((one) => (
-            <Row key={one.id} label={one.label} hint={one.key} note={one.note}>
-              <Button
-                size="sm"
-                variant="outline"
+          // 三个动作并排成三块：在局里要的是一眼找到，不是竖着滚三行。
+          <div className="grid grid-cols-3 gap-2">
+            {actions.map((one) => (
+              <button
+                key={one.id}
+                type="button"
                 disabled={!one.enabled}
                 onClick={() => void runAction(one.id)}
+                title={one.note || undefined}
+                className={`${TILE_CLASS} ${one.enabled ? 'border-border hover:bg-muted/40' : 'cursor-not-allowed border-border opacity-60'}`}
               >
-                {one.label}
-              </Button>
-            </Row>
-          ))
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-medium">{one.label}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{one.key}</span>
+                </div>
+                {one.note === '' ? null : <div className="truncate text-xs text-muted-foreground">{one.note}</div>}
+              </button>
+            ))}
+          </div>
         )}
         {lastLook === null ? null : (
           <Row label="看了一眼" stacked>
@@ -209,15 +255,57 @@ export function HelmPage(): React.ReactElement {
         )}
       </Group>
 
-      <Group label="它在听什么 / 刚说了什么">
-        <Row label="它在听什么" note={listen.left.text}>
+      <Group label="谁在说话">
+        {view.rows.length === 0 ? (
+          <Row label="频道" stacked>
+            <span className="text-sm text-muted-foreground">{view.line}</span>
+          </Row>
+        ) : (
+          // 频道一人一格、点格子就是静音：格子上的「已静音 / 在读」是文字，不只靠颜色。
+          <div className="grid grid-cols-5 gap-2">
+            {view.rows.map((row) => (
+              <button
+                key={row.slot}
+                type="button"
+                disabled={!row.muteable}
+                aria-pressed={row.muted}
+                onClick={() => toggleMute(row.hero)}
+                title={row.muteable ? undefined : view.note || undefined}
+                className={`${TILE_CLASS} ${row.muted ? 'border-amber-500/60 bg-amber-500/10' : 'border-border'} ${row.muteable ? 'hover:bg-muted/40' : 'cursor-default opacity-70'}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-medium">{row.label}</span>
+                  {row.muteable ? <StatusPill tone={row.muted ? 'idle' : 'ready'}>{row.muted ? '已静音' : '在读'}</StatusPill> : null}
+                </div>
+                <div className="truncate text-xs text-muted-foreground" title={row.lastText}>
+                  {row.spoken > 0 ? row.lastText : `${row.spoken} 句`}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+        {view.note === '' ? null : (
+          <Row label="为什么没有开关" stacked>
+            <span className="text-xs text-muted-foreground">{view.note}</span>
+          </Row>
+        )}
+      </Group>
+
+      {/* 监听行合成一条：左边是多久前来过帧，右边是最新一件事；原来两行各自把同一句写两遍。 */}
+      <Group label="监听">
+        <Row label="它在听什么">
           <StatusPill tone={listen.left.tone === 'ok' ? 'ready' : listen.left.tone === 'dim' ? 'idle' : 'warn'}>
             {listen.left.text}
           </StatusPill>
+          <span className="max-w-[26rem] truncate text-sm text-muted-foreground" title={listen.right.text}>
+            {listen.right.text}
+          </span>
         </Row>
-        <Row label="刚说了什么" note={listen.right.text}>
-          <StatusPill tone={listen.right.tone === 'ok' ? 'ready' : 'idle'}>{listen.right.text}</StatusPill>
-        </Row>
+        {listen.crossMatch ? (
+          <Row label="刚说了什么" stacked>
+            <span className="text-xs text-amber-300">{listen.crossMatch}</span>
+          </Row>
+        ) : null}
       </Group>
 
       <Group label="一句话链">
@@ -242,40 +330,6 @@ export function HelmPage(): React.ReactElement {
         )}
       </Group>
 
-      <Group label="谁在说话">
-        {view.rows.length === 0 ? (
-          <Row label="频道" stacked>
-            <span className="text-sm text-muted-foreground">{view.line}</span>
-          </Row>
-        ) : (
-          view.rows.map((row) => (
-            <Row
-              key={row.slot}
-              label={row.label}
-              hint={`${row.spoken} 句`}
-              note={
-                <span className="block max-w-full truncate" title={row.lastText}>
-                  {row.lastText}
-                </span>
-              }
-            >
-              {row.muteable ? (
-                <span className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    className="accent-amber-500"
-                    checked={row.muted}
-                    onChange={() => toggleMute(row.hero)}
-                    aria-label={`单独静音 ${row.label}`}
-                  />
-                  <StatusPill tone={row.muted ? 'idle' : 'ready'}>{row.muted ? '已静音' : '在读'}</StatusPill>
-                </span>
-              ) : null}
-            </Row>
-          ))
-        )}
-      </Group>
-
       <Group label="最近几条">
         {chat.line === '' ? null : (
           <Row label="聊天" stacked>
@@ -290,30 +344,6 @@ export function HelmPage(): React.ReactElement {
             </span>
           </Row>
         ))}
-      </Group>
-
-      {view.note === '' ? null : (
-        <Group label="按人静音">
-          <Row label="为什么没有开关" stacked>
-            <span className="text-xs text-muted-foreground">{view.note}</span>
-          </Row>
-        </Group>
-      )}
-
-      <Group label="热键">
-        <Row
-          label="按键"
-          note={
-            <div className="grid grid-cols-3 gap-x-4 gap-y-1 text-sm">
-              {hints.map((one) => (
-                <span key={one.id} className="truncate" title={`${one.label} ${one.key}`}>
-                  <span className="text-muted-foreground">{one.label} </span>
-                  <span className={one.unbound ? 'text-muted-foreground' : ''}>{one.key}</span>
-                </span>
-              ))}
-            </div>
-          }
-        />
       </Group>
     </>
   )
